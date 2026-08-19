@@ -251,6 +251,36 @@ fn datetime_in(values : Array[DateTime], wanted : DateTime) -> Bool {
 }
 
 ///|
+fn event_is_cancelled(event : Component) -> Bool {
+  event
+  .first("STATUS")
+  .map(property => ascii_upper(property.value) == "CANCELLED")
+  .unwrap_or(false)
+}
+
+///|
+fn event_is_transparent(event : Component) -> Bool {
+  event
+  .first("TRANSP")
+  .map(property => ascii_upper(property.value) == "TRANSPARENT")
+  .unwrap_or(false)
+}
+
+///|
+fn occurrence_intersects(
+  start : DateTime,
+  duration : Int64,
+  from : DateTime,
+  until : DateTime,
+) -> Bool {
+  if duration == 0L {
+    start.compare(from) >= 0 && start.compare(until) < 0
+  } else {
+    start.add_seconds(duration).compare(from) > 0 && start.compare(until) < 0
+  }
+}
+
+///|
 /// Expand VEVENT masters, applying RRULE, RDATE, and EXDATE. Detached
 /// RECURRENCE-ID overrides are retained by the parser but not merged in v0.1.
 pub fn Calendar::occurrences(
@@ -264,7 +294,7 @@ pub fn Calendar::occurrences(
   }
   let output : Array[Occurrence] = []
   for source_index, event in self.root.children("VEVENT") {
-    if event.first("RECURRENCE-ID") is Some(_) {
+    if event.first("RECURRENCE-ID") is Some(_) || event_is_cancelled(event) {
       continue
     }
     let start = match event.first("DTSTART") {
@@ -304,8 +334,7 @@ pub fn Calendar::occurrences(
         }
       }
       None =>
-        if start.compare(until) <= 0 &&
-          start.add_seconds(duration).compare(from) >= 0 {
+        if occurrence_intersects(start, duration, from, until) {
           starts.push(start)
         }
     }
@@ -313,7 +342,7 @@ pub fn Calendar::occurrences(
       match property_datetimes(property) {
         Ok(values) =>
           for value in values {
-            if value.compare(until) <= 0 && !datetime_in(starts, value) {
+            if value.compare(until) < 0 && !datetime_in(starts, value) {
               starts.push(value)
             }
           }
@@ -335,7 +364,7 @@ pub fn Calendar::occurrences(
         continue
       }
       let finish = value.add_seconds(duration)
-      if finish.compare(from) >= 0 && value.compare(until) <= 0 {
+      if occurrence_intersects(value, duration, from, until) {
         output.push({ uid, summary, start: value, finish, source_index })
         if output.length() > limit {
           return Err("calendar occurrence limit exceeded")
@@ -373,7 +402,12 @@ pub fn Calendar::busy_periods(
     Err(error) => return Err(error)
   }
   let periods : Array[BusyPeriod] = []
+  let events = self.root.children("VEVENT")
   for occurrence in occurrences {
+    if occurrence.source_index < events.length() &&
+      event_is_transparent(events[occurrence.source_index]) {
+      continue
+    }
     let start = if occurrence.start.compare(from) < 0 {
       from
     } else {

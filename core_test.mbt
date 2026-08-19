@@ -287,6 +287,32 @@ test "busy periods merge overlapping and adjacent events" {
 }
 
 ///|
+test "cancelled and transparent events follow occurrence and busy semantics" {
+  let source = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:opaque@example\r\nDTSTART:20260101T090000Z\r\nDURATION:PT1H\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:free@example\r\nDTSTART:20260101T110000Z\r\nDURATION:PT1H\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:cancelled@example\r\nDTSTART:20260101T130000Z\r\nDURATION:PT1H\r\nSTATUS:CANCELLED\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  let calendar = @moonical.parse_calendar(source).unwrap()
+  let from = @moonical.DateTime::parse("20260101T000000Z").unwrap()
+  let until = @moonical.DateTime::parse("20260102T000000Z").unwrap()
+  let occurrences = calendar.occurrences(from, until).unwrap()
+  assert_eq(occurrences.map(item => item.uid), [
+    "opaque@example", "free@example",
+  ])
+  let busy = calendar.busy_periods(from, until).unwrap()
+  assert_eq(busy.length(), 1)
+  assert_eq(busy[0].start.to_ical(), "20260101T090000Z")
+  assert_eq(busy[0].finish.to_ical(), "20260101T100000Z")
+}
+
+///|
+test "occurrence windows use closed-open boundaries" {
+  let calendar = @moonical.Calendar::new()
+  let at_start = @moonical.DateTime::parse("20260101T090000Z").unwrap()
+  let at_end = @moonical.DateTime::parse("20260101T100000Z").unwrap()
+  calendar.root.add_component(@moonical.Component::event("inside", at_start))
+  calendar.root.add_component(@moonical.Component::event("outside", at_end))
+  assert_eq(calendar.occurrences(at_start, at_end).unwrap().length(), 1)
+}
+
+///|
 test "validator reports required fields and bad recurrence rules" {
   let source = "BEGIN:VCALENDAR\r\nVERSION:1.0\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Unknown/Place:20260101T090000\r\nRRULE:FREQ=DAILY;COUNT=0\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
   guard @moonical.parse_calendar(source) is Ok(calendar) else {

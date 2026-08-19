@@ -9,6 +9,7 @@
 | DURATION | Supported |
 | Generic components and X-properties | Supported, loss-preserving |
 | VEVENT typed operations | Supported |
+| STATUS:CANCELLED / TRANSP:TRANSPARENT | Applied to occurrences and free/busy |
 | RRULE frequencies | SECONDLY through YEARLY |
 | RRULE BY-parts | All standard BY-parts parsed and expanded |
 | RDATE / EXDATE | Supported for DATE and DATE-TIME lists |
