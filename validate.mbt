@@ -58,6 +58,69 @@ fn known_tzids(calendar : Calendar) -> Array[String] {
 }
 
 ///|
+fn property_is_date(property : Property) -> Bool {
+  property.value.length() == 8 ||
+  property
+  .parameter("VALUE")
+  .map(values => values.any(value => ascii_upper(value) == "DATE"))
+  .unwrap_or(false)
+}
+
+///|
+fn validate_tzid_use(
+  property : Property,
+  path : String,
+  output : Array[Diagnostic],
+) -> Unit {
+  if property.parameter("TZID") is Some(_) {
+    if property_is_date(property) {
+      output.push(
+        diagnostic(
+          Error,
+          "TZID_ON_DATE",
+          "TZID must not be applied to a DATE value",
+          path,
+          line=property.line,
+        ),
+      )
+    } else if property.value.has_suffix("Z") {
+      output.push(
+        diagnostic(
+          Error,
+          "TZID_ON_UTC",
+          "TZID must not be applied to a UTC DATE-TIME value",
+          path,
+          line=property.line,
+        ),
+      )
+    }
+  }
+}
+
+///|
+fn validate_token(
+  event : Component,
+  name : String,
+  allowed : Array[String],
+  path : String,
+  output : Array[Diagnostic],
+) -> Unit {
+  match event.first(name) {
+    Some(property) if !allowed.any(value => value == ascii_upper(property.value)) =>
+      output.push(
+        diagnostic(
+          Error,
+          "BAD_\{name}",
+          "\{name} contains an unsupported value '\{property.value}'",
+          path,
+          line=property.line,
+        ),
+      )
+    _ => ()
+  }
+}
+
+///|
 fn validate_event(
   calendar : Calendar,
   event : Component,
@@ -68,12 +131,21 @@ fn validate_event(
   for
     name in [
       "UID", "DTSTAMP", "DTSTART", "DTEND", "DURATION", "RRULE", "SUMMARY", "RECURRENCE-ID",
+      "STATUS", "TRANSP",
     ] {
     validate_singleton(event, name, path, output)
   }
   if event.first("UID") is None {
     output.push(diagnostic(Error, "MISSING_UID", "VEVENT requires UID", path))
   }
+  validate_token(
+    event,
+    "STATUS",
+    ["TENTATIVE", "CONFIRMED", "CANCELLED"],
+    path,
+    output,
+  )
+  validate_token(event, "TRANSP", ["OPAQUE", "TRANSPARENT"], path, output)
   match event.first("DTSTART") {
     None =>
       output.push(
@@ -89,18 +161,60 @@ fn validate_event(
           match event_duration(event, start) {
             Err(error) =>
               output.push(diagnostic(Error, "BAD_DURATION", error, path))
-            Ok(value) if value < 0L =>
+            Ok(value) if event.first("DTEND") is Some(_) && value <= 0L =>
               output.push(
                 diagnostic(
                   Error,
-                  "NEGATIVE_DURATION",
-                  "event end precedes its start",
+                  "NON_POSITIVE_DTEND",
+                  "DTEND must be later than DTSTART",
+                  path,
+                ),
+              )
+            Ok(value) if event.first("DURATION") is Some(_) && value <= 0L =>
+              output.push(
+                diagnostic(
+                  Error,
+                  "NON_POSITIVE_DURATION",
+                  "VEVENT DURATION must be positive",
                   path,
                 ),
               )
             _ => ()
           }
       }
+  }
+  match (event.first("DTSTART"), event.first("DTEND")) {
+    (Some(start), Some(finish)) => {
+      if property_is_date(start) != property_is_date(finish) {
+        output.push(
+          diagnostic(
+            Error,
+            "VALUE_TYPE_MISMATCH",
+            "DTEND must use the same DATE or DATE-TIME value type as DTSTART",
+            path,
+            line=finish.line,
+          ),
+        )
+      }
+      validate_tzid_use(finish, path, output)
+    }
+    _ => ()
+  }
+  match event.first("DTSTART") {
+    Some(property) => validate_tzid_use(property, path, output)
+    None => ()
+  }
+  for name in ["RDATE", "EXDATE"] {
+    for property in event.all(name) {
+      validate_tzid_use(property, path, output)
+      match property_datetimes(property) {
+        Err(error) =>
+          output.push(
+            diagnostic(Error, "BAD_\{name}", error, path, line=property.line),
+          )
+        Ok(_) => ()
+      }
+    }
   }
   match event.first("RRULE") {
     Some(property) =>

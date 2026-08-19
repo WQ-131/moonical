@@ -8,7 +8,7 @@
 | UTC-OFFSET | Supported, including optional seconds |
 | DURATION | Supported |
 | Generic components and X-properties | Supported, loss-preserving |
-| VEVENT typed operations | Supported |
+| VEVENT typed operations | Supported with DATE/DATE-TIME consistency checks |
 | STATUS:CANCELLED / TRANSP:TRANSPARENT | Applied to occurrences and free/busy |
 | RRULE frequencies | SECONDLY through YEARLY |
 | RRULE BY-parts | All standard BY-parts parsed and expanded |

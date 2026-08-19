@@ -324,3 +324,16 @@ test "validator reports required fields and bad recurrence rules" {
   assert_true(diagnostics.any(item => item.code == "BAD_COUNT"))
   assert_true(diagnostics.any(item => item.code == "UNKNOWN_TZID"))
 }
+
+///|
+test "validator enforces event value types, tokens, and timezone usage" {
+  let source = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:bad-shape@example\r\nDTSTART;VALUE=DATE;TZID=Europe/Paris:20260101\r\nDTEND:20260101T120000Z\r\nSTATUS:DRAFT\r\nTRANSP:FREE\r\nRDATE:not-a-date\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:zero@example\r\nDTSTART:20260101T130000Z\r\nDURATION:PT0S\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  let diagnostics = @moonical.parse_calendar(source).unwrap().validate()
+  for
+    code in [
+      "TZID_ON_DATE", "VALUE_TYPE_MISMATCH", "BAD_STATUS", "BAD_TRANSP", "BAD_RDATE",
+      "NON_POSITIVE_DURATION",
+    ] {
+    assert_true(diagnostics.any(item => item.code == code))
+  }
+}
