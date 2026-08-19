@@ -42,5 +42,6 @@ jobs:
       - run: moon package --list
       - name: CLI smoke test
         run: |
-          moon run cmd/main -- validate examples/fixtures/team-calendar.ics
+          moon run cmd/main -- validate examples/fixtures/team-calendar.ics --strict
+          moon run cmd/main -- validate examples/fixtures/team-calendar.ics --json
           moon run cmd/main -- expand examples/fixtures/team-calendar.ics --from 20260820T000000Z --to 20260915T000000Z --limit 100

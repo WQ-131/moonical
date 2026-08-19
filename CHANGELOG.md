@@ -3,6 +3,22 @@
 All notable changes follow [Keep a Changelog](https://keepachangelog.com/) and
 the project uses Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- RFC 6868 caret encoding for parameter values.
+- Typed parsing and formatting for RFC 5545 UTC-OFFSET values.
+- JSON validation reports and strict warning handling in the CLI.
+
+### Fixed
+
+- Cancelled events are excluded from occurrence expansion, while transparent
+  events no longer block free/busy time.
+- Occurrence queries now use consistent closed-open interval boundaries.
+- VEVENT validation now checks DATE/DATE-TIME consistency, timezone parameter
+  use, status tokens, positive ranges, and malformed RDATE/EXDATE values.
+
 ## [0.1.0] - 2026-08-19
 
 ### Added

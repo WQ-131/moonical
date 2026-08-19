@@ -119,6 +119,7 @@ Run from this repository:
 
 ```bash
 moon run cmd/main -- validate examples/fixtures/team-calendar.ics
+moon run cmd/main -- validate examples/fixtures/team-calendar.ics --strict --json
 moon run cmd/main -- format examples/fixtures/team-calendar.ics
 moon run cmd/main -- list examples/fixtures/team-calendar.ics
 moon run cmd/main -- to-json examples/fixtures/team-calendar.ics
@@ -134,10 +135,13 @@ control when formatting valuable calendars.
 `to-json` and `from-json` convert the complete generic component tree. This
 loss-preserving representation is MoonIcal JSON, not the JSCalendar standard.
 
+`validate --strict` treats warnings as a failing exit status for CI.
+`validate --json` emits a stable report with error and warning counts.
+
 ### Development and verification
 
 ```bash
-moon install
+moon update
 moon fmt --check
 moon check --deny-warn
 moon test
@@ -196,7 +200,7 @@ MoonIcal 是 MoonBit 原生的 iCalendar（`.ics`）基础库和命令行工具�
 ### 快速验证
 
 ```bash
-moon install
+moon update
 moon check --deny-warn
 moon test
 moon run examples/meeting

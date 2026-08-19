@@ -4,7 +4,7 @@ fn usage() -> String {
     #|MoonIcal - RFC 5545 calendar toolkit
     #|
     #|Usage:
-    #|  moonical validate <file.ics>
+    #|  moonical validate <file.ics> [--strict] [--json]
     #|  moonical format <file.ics> [--write]
     #|  moonical list <file.ics>
     #|  moonical to-json <file.ics>
@@ -117,10 +117,18 @@ async fn main {
   match command {
     "validate" => {
       let diagnostics = calendar.validate()
-      print_diagnostics(diagnostics)
-      if @ical.diagnostics_have_errors(diagnostics) {
-        @abort.abort("validation failed")
+      let strict = args.any(value => value == "--strict")
+      let json_output = args.any(value => value == "--json")
+      let failed = @ical.diagnostics_have_errors(diagnostics) ||
+        (strict && @ical.diagnostics_have_warnings(diagnostics))
+      if json_output {
+        println(@ical.diagnostics_to_json_string(diagnostics))
       } else {
+        print_diagnostics(diagnostics)
+      }
+      if failed {
+        @abort.abort("validation failed")
+      } else if !json_output {
         println("valid: \{calendar.root.children("VEVENT").length()} event(s)")
       }
     }

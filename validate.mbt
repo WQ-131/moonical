@@ -14,6 +14,23 @@ pub(all) struct Diagnostic {
 } derive(Eq, Debug)
 
 ///|
+struct SerializableDiagnostic {
+  severity : String
+  code : String
+  message : String
+  path : String
+  line : Int
+} derive(ToJson)
+
+///|
+struct SerializableValidationReport {
+  valid : Bool
+  error_count : Int
+  warning_count : Int
+  diagnostics : Array[SerializableDiagnostic]
+} derive(ToJson)
+
+///|
 fn diagnostic(
   severity : Severity,
   code : String,
@@ -336,4 +353,36 @@ pub fn Calendar::validate(self : Calendar) -> Array[Diagnostic] {
 ///|
 pub fn diagnostics_have_errors(diagnostics : Array[Diagnostic]) -> Bool {
   diagnostics.any(item => item.severity is Error)
+}
+
+///|
+pub fn diagnostics_have_warnings(diagnostics : Array[Diagnostic]) -> Bool {
+  diagnostics.any(item => item.severity is Warning)
+}
+
+///|
+/// Serialize diagnostics using a stable, tool-friendly JSON report schema.
+pub fn diagnostics_to_json_string(
+  diagnostics : Array[Diagnostic],
+  indent? : Int = 2,
+) -> String {
+  let error_count = diagnostics.filter(item => item.severity is Error).length()
+  let warning_count = diagnostics.length() - error_count
+  let report : SerializableValidationReport = {
+    valid: error_count == 0,
+    error_count,
+    warning_count,
+    diagnostics: diagnostics.map(item => SerializableDiagnostic::{
+      severity: if item.severity is Error {
+        "error"
+      } else {
+        "warning"
+      },
+      code: item.code,
+      message: item.message,
+      path: item.path,
+      line: item.line,
+    }),
+  }
+  @json.to_json(report).stringify(indent~)
 }

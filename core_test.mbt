@@ -337,3 +337,18 @@ test "validator enforces event value types, tokens, and timezone usage" {
     assert_true(diagnostics.any(item => item.code == code))
   }
 }
+
+///|
+test "validation reports expose stable JSON counts and warning detection" {
+  let diagnostics = @moonical.parse_calendar(
+      "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:warning@example\r\nDTSTART;TZID=Unknown/Zone:20260101T090000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+    )
+    .unwrap()
+    .validate()
+  assert_false(@moonical.diagnostics_have_errors(diagnostics))
+  assert_true(@moonical.diagnostics_have_warnings(diagnostics))
+  let report = @moonical.diagnostics_to_json_string(diagnostics)
+  assert_true(report.contains("\"valid\": true"))
+  assert_true(report.contains("\"warning_count\": 1"))
+  assert_true(report.contains("\"UNKNOWN_TZID\""))
+}

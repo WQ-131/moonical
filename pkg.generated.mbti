@@ -17,6 +17,10 @@ pub fn days_in_month(Int, Int) -> Int
 
 pub fn diagnostics_have_errors(Array[Diagnostic]) -> Bool
 
+pub fn diagnostics_have_warnings(Array[Diagnostic]) -> Bool
+
+pub fn diagnostics_to_json_string(Array[Diagnostic], indent? : Int) -> String
+
 pub fn escape_parameter_value(String) -> String
 
 pub fn escape_text(String) -> String
@@ -205,6 +209,10 @@ pub(all) struct RecurrenceRule {
 } derive(Eq, @debug.Debug)
 pub fn RecurrenceRule::between(Self, DateTime, DateTime, DateTime, limit? : Int, limits? : ExpansionLimits) -> Result[Array[DateTime], RRuleError]
 pub fn RecurrenceRule::to_ical(Self) -> String
+
+type SerializableDiagnostic derive(ToJson)
+
+type SerializableValidationReport derive(ToJson)
 
 pub(all) enum Severity {
   Error
