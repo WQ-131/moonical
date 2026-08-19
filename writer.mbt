@@ -10,17 +10,13 @@ fn parameter_needs_quotes(value : String) -> Bool {
 
 ///|
 fn write_parameter_value(builder : StringBuilder, value : String) -> Unit {
+  let encoded = escape_parameter_value(value)
   if parameter_needs_quotes(value) {
     builder.write_char('"')
-    for ch in value {
-      if ch == '"' || ch == '\\' {
-        builder.write_char('\\')
-      }
-      builder.write_char(ch)
-    }
+    builder.write_string(encoded)
     builder.write_char('"')
   } else {
-    builder.write_string(value)
+    builder.write_string(encoded)
   }
 }
 

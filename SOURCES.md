@@ -9,6 +9,8 @@ Normative references:
   (iCalendar)*, <https://www.rfc-editor.org/rfc/rfc5545.html>.
 - RFC 7986, *New Properties for iCalendar*, consulted for extension-preserving
   behavior, <https://www.rfc-editor.org/rfc/rfc7986.html>.
+- RFC 6868, *Parameter Value Encoding in iCalendar and vCard*,
+  <https://www.rfc-editor.org/rfc/rfc6868.html>.
 - ISO 8601 concepts are used for user-facing CLI date input; the serialized
   calendar format remains RFC 5545 basic DATE/DATE-TIME.
 

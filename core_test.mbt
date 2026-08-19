@@ -46,6 +46,17 @@ test "content lines unfold and retain parameters" {
 }
 
 ///|
+test "RFC 6868 parameter escapes roundtrip quotes, carets, and newlines" {
+  let source = "ATTENDEE;CN=Alice^'s^^Desk^nNorth:mailto:alice@example.com"
+  guard @moonical.parse_content_line(source) is Ok(property) else {
+    fail("content-line parse failed")
+  }
+  assert_eq(property.parameter("CN"), Some(["Alice\"s^Desk\nNorth"]))
+  assert_eq(property.to_content_line(), source)
+  assert_eq(@moonical.unescape_parameter_value("keep^xend^"), "keep^xend^")
+}
+
+///|
 test "calendar roundtrip preserves the component tree" {
   let source = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:one@example\r\nDTSTART:20260819T090000Z\r\nSUMMARY:Planning\\, phase 1\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
   guard @moonical.parse_calendar(source) is Ok(calendar) else {

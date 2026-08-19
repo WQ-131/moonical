@@ -2,7 +2,7 @@
 
 | Area | v0.1 status |
 |---|---|
-| Content-line unfolding and parameters | Supported |
+| Content-line unfolding and parameters | Supported, including RFC 6868 caret escapes |
 | TEXT escaping | Supported |
 | DATE and DATE-TIME | Supported |
 | DURATION | Supported |

@@ -17,6 +17,8 @@ pub fn days_in_month(Int, Int) -> Int
 
 pub fn diagnostics_have_errors(Array[Diagnostic]) -> Bool
 
+pub fn escape_parameter_value(String) -> String
+
 pub fn escape_text(String) -> String
 
 pub fn fold_content_line(String, width? : Int) -> String
@@ -36,6 +38,8 @@ pub fn parse_event(String) -> Result[Component, ParseError]
 pub fn parse_period_list(String) -> Result[Array[Period], String]
 
 pub fn parse_rrule(String) -> Result[RecurrenceRule, RRuleError]
+
+pub fn unescape_parameter_value(String) -> String
 
 pub fn unescape_text(String) -> String
 

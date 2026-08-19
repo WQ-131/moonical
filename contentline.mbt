@@ -153,6 +153,55 @@ fn unquote_param(value : String) -> String {
 }
 
 ///|
+/// Decode RFC 6868 caret escapes used inside parameter values. Unknown or
+/// trailing caret sequences are retained verbatim for loss-tolerant parsing.
+pub fn unescape_parameter_value(value : String) -> String {
+  let result = StringBuilder()
+  let mut caret = false
+  for ch in value {
+    if caret {
+      if ch == 'n' || ch == 'N' {
+        result.write_char('\n')
+      } else if ch == '^' {
+        result.write_char('^')
+      } else if ch == '\'' {
+        result.write_char('"')
+      } else {
+        result.write_char('^')
+        result.write_char(ch)
+      }
+      caret = false
+    } else if ch == '^' {
+      caret = true
+    } else {
+      result.write_char(ch)
+    }
+  }
+  if caret {
+    result.write_char('^')
+  }
+  result.to_string()
+}
+
+///|
+/// Encode a parameter value according to RFC 6868.
+pub fn escape_parameter_value(value : String) -> String {
+  let result = StringBuilder()
+  for ch in value {
+    if ch == '^' {
+      result.write_string("^^")
+    } else if ch == '\n' || ch == '\r' {
+      result.write_string("^n")
+    } else if ch == '"' {
+      result.write_string("^'")
+    } else {
+      result.write_char(ch)
+    }
+  }
+  result.to_string()
+}
+
+///|
 pub fn parse_content_line(
   line : String,
   line_number? : Int = 1,
@@ -184,7 +233,9 @@ pub fn parse_content_line(
         parse_error("BAD_PARAMETER", "parameter name is empty", line_number),
       )
     }
-    let values = split_unquoted(raw.to_owned(), ',').map(unquote_param)
+    let values = split_unquoted(raw.to_owned(), ',')
+      .map(unquote_param)
+      .map(unescape_parameter_value)
     params.push({ name: ascii_upper(name.to_owned()), values })
   }
   Ok({ name: ascii_upper(parts[0]), params, value, line: line_number })
