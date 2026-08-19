@@ -1,0 +1,12 @@
+import {
+  "WQ-131/moonical" @ical,
+  "moonbitlang/core/env",
+  "moonbitlang/core/abort",
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/io",
+}
+
+supported_targets = "+native"
+
+pkgtype(kind: "executable")

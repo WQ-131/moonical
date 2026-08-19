@@ -1,0 +1,5 @@
+import {
+  "WQ-131/moonical" @ical,
+}
+
+pkgtype(kind: "executable")

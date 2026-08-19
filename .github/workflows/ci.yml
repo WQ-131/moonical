@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [native, js, wasm, wasm-gc]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Install dependencies
+        run: moon install
+      - name: Check formatting
+        run: moon fmt --check
+      - name: Check
+        run: moon check --target "${{ matrix.target }}" --deny-warn
+      - name: Test library
+        run: moon test --target "${{ matrix.target }}"
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - run: moon install
+      - run: moon info
+      - run: moon package --list
+      - name: CLI smoke test
+        run: |
+          moon run cmd/main -- validate examples/fixtures/team-calendar.ics
+          moon run cmd/main -- expand examples/fixtures/team-calendar.ics --from 20260820T000000Z --to 20260915T000000Z --limit 100

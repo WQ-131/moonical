@@ -1,0 +1,226 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "WQ-131/moonical"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn ascii_lower(String) -> String
+
+pub fn ascii_upper(String) -> String
+
+pub fn calendar_from_json(String) -> Result[Calendar, String]
+
+pub fn days_in_month(Int, Int) -> Int
+
+pub fn diagnostics_have_errors(Array[Diagnostic]) -> Bool
+
+pub fn escape_text(String) -> String
+
+pub fn fold_content_line(String, width? : Int) -> String
+
+pub fn format_duration(Int64) -> String
+
+pub fn is_leap_year(Int) -> Bool
+
+pub fn parse_calendar(String, limits? : ParseLimits) -> Result[Calendar, ParseError]
+
+pub fn parse_content_line(String, line_number? : Int) -> Result[Property, ParseError]
+
+pub fn parse_duration(String) -> Result[Int64, String]
+
+pub fn parse_event(String) -> Result[Component, ParseError]
+
+pub fn parse_period_list(String) -> Result[Array[Period], String]
+
+pub fn parse_rrule(String) -> Result[RecurrenceRule, RRuleError]
+
+pub fn unescape_text(String) -> String
+
+pub fn unfold_lines(String, limits? : ParseLimits) -> Result[Array[(Int, String)], ParseError]
+
+// Errors
+
+// Types and methods
+pub(all) struct BusyPeriod {
+  start : DateTime
+  finish : DateTime
+} derive(Eq, @debug.Debug)
+
+pub(all) struct ByDay {
+  ordinal : Int?
+  weekday : Int
+} derive(Eq, @debug.Debug)
+
+pub(all) struct Calendar {
+  root : Component
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+pub fn Calendar::busy_periods(Self, DateTime, DateTime, limit? : Int) -> Result[Array[BusyPeriod], String]
+pub fn Calendar::new(prodid? : String) -> Self
+pub fn Calendar::occurrences(Self, DateTime, DateTime, limit? : Int) -> Result[Array[Occurrence], String]
+pub fn Calendar::to_ical(Self, fold_width? : Int) -> String
+pub fn Calendar::to_json_string(Self, indent? : Int) -> String
+pub fn Calendar::validate(Self) -> Array[Diagnostic]
+
+pub(all) struct Component {
+  name : String
+  properties : Array[Property]
+  components : Array[Component]
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+pub fn Component::add_component(Self, Self) -> Unit
+pub fn Component::add_property(Self, Property) -> Unit
+pub fn Component::all(Self, String) -> Array[Property]
+pub fn Component::canonicalized(Self) -> Self
+pub fn Component::children(Self, String) -> Array[Self]
+pub fn Component::event(String, DateTime, summary? : String, duration_seconds? : Int64) -> Self
+pub fn Component::first(Self, String) -> Property?
+pub fn Component::new(String) -> Self
+
+pub(all) struct Date {
+  year : Int
+  month : Int
+  day : Int
+} derive(Compare, Eq, @debug.Debug)
+pub fn Date::add_days(Self, Int) -> Self
+pub fn Date::day_of_year(Self) -> Int
+pub fn Date::from_day_number(Int64) -> Self
+pub fn Date::is_valid(Self) -> Bool
+pub fn Date::parse_ical(String) -> Result[Self, String]
+pub fn Date::to_day_number(Self) -> Int64
+pub fn Date::to_ical(Self) -> String
+pub fn Date::weekday(Self) -> Int
+
+pub(all) struct DateTime {
+  date : Date
+  time : Time
+  zone : TimeZone
+} derive(Eq, @debug.Debug)
+pub fn DateTime::add_seconds(Self, Int64) -> Self
+pub fn DateTime::compare(Self, Self) -> Int
+pub fn DateTime::from_unix_seconds(Int64, zone? : TimeZone) -> Self
+pub fn DateTime::parse(String) -> Result[Self, String]
+pub fn DateTime::to_ical(Self) -> String
+pub fn DateTime::to_unix_seconds(Self) -> Int64
+
+pub(all) struct Diagnostic {
+  severity : Severity
+  code : String
+  message : String
+  path : String
+  line : Int
+} derive(Eq, @debug.Debug)
+
+pub(all) struct ExpansionLimits {
+  max_occurrences : Int
+  max_periods : Int
+} derive(Eq, @debug.Debug)
+pub fn ExpansionLimits::default() -> Self
+
+pub(all) enum Frequency {
+  Secondly
+  Minutely
+  Hourly
+  Daily
+  Weekly
+  Monthly
+  Yearly
+} derive(Eq, @debug.Debug)
+
+pub(all) struct Occurrence {
+  uid : String
+  summary : String
+  start : DateTime
+  finish : DateTime
+  source_index : Int
+} derive(Eq, @debug.Debug)
+
+pub(all) struct Parameter {
+  name : String
+  values : Array[String]
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct ParseError {
+  code : String
+  message : String
+  line : Int
+  column : Int
+} derive(Eq, @debug.Debug)
+
+pub(all) struct ParseLimits {
+  max_unfolded_line : Int
+  max_lines : Int
+  max_depth : Int
+  max_properties : Int
+} derive(Eq, @debug.Debug)
+pub fn ParseLimits::default() -> Self
+
+pub(all) struct Period {
+  start : DateTime
+  finish : DateTime
+} derive(Eq, @debug.Debug)
+pub fn Period::duration(Self) -> Int64
+pub fn Period::intersection(Self, Self) -> Self?
+pub fn Period::overlaps(Self, Self) -> Bool
+pub fn Period::parse(String) -> Result[Self, String]
+pub fn Period::to_ical(Self) -> String
+
+pub(all) struct Property {
+  name : String
+  params : Array[Parameter]
+  value : String
+  line : Int
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+pub fn Property::new(String, String, params? : Array[Parameter]) -> Self
+pub fn Property::parameter(Self, String) -> Array[String]?
+pub fn Property::to_content_line(Self) -> String
+pub fn Property::with_parameter(Self, String, Array[String]) -> Self
+
+pub(all) struct RRuleError {
+  code : String
+  message : String
+  part : String
+} derive(Eq, @debug.Debug)
+
+pub(all) struct RecurrenceRule {
+  freq : Frequency
+  interval : Int
+  count : Int?
+  until : DateTime?
+  week_start : Int
+  by_second : Array[Int]
+  by_minute : Array[Int]
+  by_hour : Array[Int]
+  by_day : Array[ByDay]
+  by_month_day : Array[Int]
+  by_year_day : Array[Int]
+  by_week_no : Array[Int]
+  by_month : Array[Int]
+  by_set_pos : Array[Int]
+} derive(Eq, @debug.Debug)
+pub fn RecurrenceRule::between(Self, DateTime, DateTime, DateTime, limit? : Int, limits? : ExpansionLimits) -> Result[Array[DateTime], RRuleError]
+pub fn RecurrenceRule::to_ical(Self) -> String
+
+pub(all) enum Severity {
+  Error
+  Warning
+} derive(Eq, @debug.Debug)
+
+pub(all) struct Time {
+  hour : Int
+  minute : Int
+  second : Int
+} derive(Compare, Eq, @debug.Debug)
+pub fn Time::is_valid(Self) -> Bool
+
+pub(all) enum TimeZone {
+  Utc
+  Floating
+  FixedOffset(Int)
+  Tzid(String)
+} derive(Eq, @debug.Debug)
+
+// Type aliases
+
+// Traits

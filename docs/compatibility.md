@@ -1,0 +1,22 @@
+# RFC 5545 compatibility
+
+| Area | v0.1 status |
+|---|---|
+| Content-line unfolding and parameters | Supported |
+| TEXT escaping | Supported |
+| DATE and DATE-TIME | Supported |
+| DURATION | Supported |
+| Generic components and X-properties | Supported, loss-preserving |
+| VEVENT typed operations | Supported |
+| RRULE frequencies | SECONDLY through YEARLY |
+| RRULE BY-parts | All standard BY-parts parsed and expanded |
+| RDATE / EXDATE | Supported for DATE and DATE-TIME lists |
+| VTODO / VJOURNAL / VALARM / VTIMEZONE | Parsed and serialized generically |
+| Free/busy calculation | Derived from expanded VEVENT intervals |
+| Structured JSON model roundtrip | Supported; not JSCalendar |
+| Detached RECURRENCE-ID overrides | Preserved, not merged |
+| PERIOD-valued RDATE | Preserved, not semantically expanded |
+
+Unknown extension data is kept in the model and emitted again. Canonicalization
+may reorder properties and child components but never intentionally discards
+them.
