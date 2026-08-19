@@ -34,6 +34,12 @@ pub(all) struct DateTime {
 } derive(Eq, Debug)
 
 ///|
+/// An RFC 5545 UTC-OFFSET value, stored as seconds east of UTC.
+pub(all) struct UtcOffset {
+  seconds : Int
+} derive(Eq, Compare, Debug)
+
+///|
 pub fn is_leap_year(year : Int) -> Bool {
   year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
@@ -82,6 +88,60 @@ fn parse_digits(text : String, start : Int, len : Int) -> Result[Int, String] {
     value = value * 10 + code - '0'.to_int()
   }
   Ok(value)
+}
+
+///|
+/// Parse UTC-OFFSET (`+HHMM`, `-HHMM`, or the optional-seconds form). RFC 5545
+/// forbids the ambiguous negative-zero representation.
+pub fn UtcOffset::parse_ical(text : String) -> Result[UtcOffset, String] {
+  if text.length() != 5 && text.length() != 7 {
+    return Err("UTC-OFFSET must use +HHMM, -HHMM, +HHMMSS, or -HHMMSS")
+  }
+  let sign = match text.unsafe_get(0) {
+    '+' => 1
+    '-' => -1
+    _ => return Err("UTC-OFFSET must begin with + or -")
+  }
+  match
+    (
+      parse_digits(text, 1, 2),
+      parse_digits(text, 3, 2),
+      if text.length() == 7 {
+        parse_digits(text, 5, 2)
+      } else {
+        Ok(0)
+      },
+    ) {
+    (Ok(hour), Ok(minute), Ok(second)) => {
+      if hour > 23 || minute > 59 || second > 59 {
+        return Err("UTC-OFFSET contains an out-of-range field")
+      }
+      let magnitude = hour * 3600 + minute * 60 + second
+      if sign < 0 && magnitude == 0 {
+        return Err("RFC 5545 forbids a negative zero UTC-OFFSET")
+      }
+      Ok({ seconds: sign * magnitude })
+    }
+    (Err(error), _, _) | (_, Err(error), _) | (_, _, Err(error)) => Err(error)
+  }
+}
+
+///|
+/// Serialize a UTC offset. Seconds are emitted only when non-zero.
+pub fn UtcOffset::to_ical(self : UtcOffset) -> String {
+  let negative = self.seconds < 0
+  let magnitude = if negative { -self.seconds } else { self.seconds }
+  let hour = magnitude / 3600
+  let minute = magnitude % 3600 / 60
+  let second = magnitude % 60
+  let suffix = if second == 0 { "" } else { two(second) }
+  let prefix = if negative { "-" } else { "+" }
+  "\{prefix}\{two(hour)}\{two(minute)}\{suffix}"
+}
+
+///|
+pub fn UtcOffset::to_timezone(self : UtcOffset) -> TimeZone {
+  FixedOffset(self.seconds)
 }
 
 ///|

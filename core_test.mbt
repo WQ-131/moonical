@@ -29,6 +29,27 @@ test "DATE-TIME parses basic and ISO convenience forms" {
 }
 
 ///|
+test "UTC-OFFSET values parse, serialize, and convert instants" {
+  let east = @moonical.UtcOffset::parse_ical("+0530").unwrap()
+  let west = @moonical.UtcOffset::parse_ical("-044530").unwrap()
+  assert_eq(east.seconds, 19800)
+  assert_eq(east.to_ical(), "+0530")
+  assert_eq(west.seconds, -17130)
+  assert_eq(west.to_ical(), "-044530")
+  assert_true(@moonical.UtcOffset::parse_ical("-0000") is Err(_))
+  assert_true(@moonical.UtcOffset::parse_ical("+2460") is Err(_))
+  let local_datetime = @moonical.DateTime::{
+    date: { year: 2026, month: 8, day: 19 },
+    time: { hour: 12, minute: 30, second: 0 },
+    zone: east.to_timezone(),
+  }
+  assert_eq(
+    @moonical.DateTime::from_unix_seconds(local_datetime.to_unix_seconds()).to_ical(),
+    "20260819T070000Z",
+  )
+}
+
+///|
 test "content lines unfold and retain parameters" {
   let source = "ATTENDEE;CN=Alice;ROLE=REQ-PARTICIPANT:mailto:alice@exam\r\n ple.com\r\n"
   guard @moonical.unfold_lines(source) is Ok([(_, line)]) else {
