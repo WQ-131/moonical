@@ -15,6 +15,11 @@ lines, time representations, and hostile unbounded rules meet. MoonIcal gives
 MoonBit applications one reusable implementation instead of forcing each
 service or Wasm app to invent its own parser.
 
+MoonBit already has calendar and recurrence packages. MoonIcal's specific
+scope is strict, deterministic and resource-bounded interchange across native,
+JS, Wasm and Wasm-GC. See the [ecosystem comparison](docs/ecosystem-comparison.md)
+for an explicit overlap and differentiation analysis.
+
 ### Features
 
 - Loss-preserving VCALENDAR/component/property model.
@@ -173,6 +178,8 @@ component depth, and property count are bounded too.
 - [Architecture](docs/architecture.md)
 - [Compatibility](docs/compatibility.md)
 - [Limitations](docs/limitations.md)
+- [Ecosystem comparison and positioning](docs/ecosystem-comparison.md)
+- [OSC2026 acceptance self-check](docs/acceptance-self-check.md)
 - [Source and license provenance](SOURCES.md)
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
@@ -196,6 +203,11 @@ MoonIcal 是 MoonBit 原生的 iCalendar（`.ics`）基础库和命令行工具�
 
 项目不是简单的文本切割器。它处理内容行折叠、参数和转义，并实现有边界
 的 RRULE 重复事件计算、RDATE/EXDATE 集合运算、语义检查和忙闲区间合并。
+
+MoonBit 生态中已经存在日历和重复规则项目。MoonIcal 的差异化定位是严格、
+确定性、有资源边界并可跨 Native、JS、Wasm、Wasm-GC 使用的交换基础设施；
+与现有项目的逐项比较见
+[生态对比与项目定位](docs/ecosystem-comparison.md)。
 
 ### 快速验证
 
@@ -231,6 +243,9 @@ moon run cmd/main -- expand examples/fixtures/team-calendar.ics \
 
 完整边界见 [docs/limitations.md](docs/limitations.md)。所有输入限制和重复展开
 上限均属于公开 API 设计，避免不可信 `.ics` 文件造成无限计算或内存占用。
+
+仓库验收证据和仍需在外部平台完成的事项见
+[OSC2026 验收自查](docs/acceptance-self-check.md)。
 
 ### 发布
 

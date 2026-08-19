@@ -20,3 +20,11 @@ the source. All test calendars in this repository were created for MoonIcal.
 
 The repository contains no third-party images, generated media, copied source
 trees, or bundled timezone database.
+
+## Ecosystem awareness
+
+The public descriptions of `ciqingweiyang/mooncal`, `cjkzD/rrule_lab`,
+`lxz123411/moonrrule`, and `100kkk/moon-schedule` were reviewed to identify
+feature overlap and document MoonIcal's distinct scope. No code, tests, fixtures
+or documentation were copied from those projects. See
+[`docs/ecosystem-comparison.md`](docs/ecosystem-comparison.md).
