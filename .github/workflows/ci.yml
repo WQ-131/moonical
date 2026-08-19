@@ -20,8 +20,8 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - name: Install dependencies
-        run: moon install
+      - name: Resolve dependencies
+        run: moon update
       - name: Check formatting
         run: moon fmt --check
       - name: Check
@@ -37,7 +37,7 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - run: moon install
+      - run: moon update
       - run: moon info
       - run: moon package --list
       - name: CLI smoke test
