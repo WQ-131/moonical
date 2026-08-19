@@ -12,6 +12,8 @@ the project uses Semantic Versioning.
 - JSON validation reports and strict warning handling in the CLI.
 - Ecosystem comparison and OSC2026 acceptance self-check documentation.
 - Four-target CI build verification and generated-interface consistency checks.
+- Regression tests for parser and recurrence resource limits and generic
+  unsupported-component roundtrips.
 
 ### Fixed
 

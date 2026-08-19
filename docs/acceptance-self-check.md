@@ -19,6 +19,8 @@ local build.
 - [x] Architecture, compatibility, limitations, security, contribution and
   change documentation are included.
 - [x] The ecosystem comparison explains overlap and distinct scope.
+- [x] Tests exercise parser and recurrence resource limits, malformed input,
+  generic unsupported-component preservation and semantic behavior.
 
 ## Reproducible verification
 
