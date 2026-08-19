@@ -147,18 +147,18 @@ loss-preserving representation is MoonIcal JSON, not the JSCalendar standard.
 
 ```bash
 moon update
+moon info
 moon fmt --check
-moon check --deny-warn
-moon test
-moon test --target js
-moon test --target wasm
-moon test --target wasm-gc
+moon check --target all --deny-warn
+moon build --target all
+moon test --target all --deny-warn
 moon run examples/meeting
 moon package --list
 ```
 
-The GitHub Actions workflow runs the library against all four targets and runs
-native CLI smoke tests. Tests cover parsing, roundtrips, malformed input,
+The GitHub Actions workflow checks, builds, and tests the library against all
+four targets, verifies generated interfaces and packaging, and runs native CLI
+smoke tests. Tests cover parsing, roundtrips, malformed input,
 Gregorian boundaries, recurrence selectors, recurrence-set exclusions,
 validation, and free/busy merging.
 
@@ -213,8 +213,11 @@ MoonBit 生态中已经存在日历和重复规则项目。MoonIcal 的差异化
 
 ```bash
 moon update
-moon check --deny-warn
-moon test
+moon info
+moon fmt --check
+moon check --target all --deny-warn
+moon build --target all
+moon test --target all --deny-warn
 moon run examples/meeting
 moon run cmd/main -- validate examples/fixtures/team-calendar.ics
 moon run cmd/main -- expand examples/fixtures/team-calendar.ics \

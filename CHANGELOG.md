@@ -11,6 +11,7 @@ the project uses Semantic Versioning.
 - Typed parsing and formatting for RFC 5545 UTC-OFFSET values.
 - JSON validation reports and strict warning handling in the CLI.
 - Ecosystem comparison and OSC2026 acceptance self-check documentation.
+- Four-target CI build verification and generated-interface consistency checks.
 
 ### Fixed
 
